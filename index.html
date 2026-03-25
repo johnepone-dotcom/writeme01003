@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#0a0a0c"/>
+<title>Писатель</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0a0c;--bg2:#111116;--bg3:#18181f;--border:#2a2a35;
+  --accent:#c9a96e;--accent2:#7c6af7;--text:#e8e6f0;--text2:#8884a0;
+  --text3:#55526a;--danger:#e05c7a;--success:#5ccea8;--card:#16161d;
+  --r:16px;--tabh:64px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:430px;margin:0 auto;position:relative;overflow:hidden;}
+
+/* TABBAR */
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:var(--tabh);background:rgba(10,10,14,.96);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;z-index:100;}
+.tab-btn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--text3);cursor:pointer;padding:6px 18px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:.05em;transition:color .2s;}
+.tab-btn svg{width:22px;height:22px;}
+.tab-btn.active{color:var(--accent);}
+.tab-btn.active svg{filter:drop-shadow(0 0 8px var(--accent));}
+
+/* SCREEN */
+.screen{flex:1;overflow-y:auto;padding-bottom:calc(var(--tabh)+12px);-webkit-overflow-scrolling:touch;}
+.screen::-webkit-scrollbar{display:none;}
+
+/* HEADER */
+.hdr{padding:54px 18px 14px;display:flex;align-items:flex-end;justify-content:space-between;}
+.hdr-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;letter-spacing:-.5px;}
+.hdr-sub{font-size:12px;color:var(--text2);margin-top:2px;}
+
+/* ICON BTN */
+.ibtn{width:40px;height:40px;border-radius:12px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);flex-shrink:0;transition:background .15s;}
+.ibtn:active{background:var(--border);}
+.ibtn.red{color:var(--danger);border-color:rgba(224,92,122,.3);background:rgba(224,92,122,.08);}
+.ibtn.link-on{color:var(--accent);border-color:var(--accent);background:rgba(201,169,110,.15);}
+.ibtn-row{display:flex;gap:8px;}
+
+/* CARDS */
+.card-list{padding:0 16px;display:flex;flex-direction:column;gap:10px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:transform .15s,border-color .15s;}
+.card:active{transform:scale(.98);border-color:var(--accent);}
+.card-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:18px;flex-shrink:0;border:1px solid;}
+.card-info{flex:1;min-width:0;}
+.card-title{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-meta{font-size:11px;color:var(--text2);margin-top:3px;}
+
+/* BOOK COVER */
+.book-cover{width:48px;height:60px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:1px solid;position:relative;overflow:hidden;}
+.book-spine{position:absolute;left:0;top:0;width:6px;height:100%;opacity:.5;}
+
+/* INNER TABS */
+.inner-bar{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--bg);z-index:50;border-bottom:1px solid var(--border);}
+.inner-bar-top{padding:52px 16px 10px;display:flex;align-items:center;gap:10px;}
+.inner-bar-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.inner-bar-sub{font-size:11px;color:var(--text2);margin-top:1px;}
+.inner-tabs{display:flex;overflow-x:auto;gap:6px;padding:0 16px 12px;scrollbar-width:none;}
+.inner-tabs::-webkit-scrollbar{display:none;}
+.itab{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid var(--border);color:var(--text2);cursor:pointer;white-space:nowrap;background:var(--bg3);transition:all .2s;}
+.itab.active{background:rgba(201,169,110,.15);color:var(--accent);border-color:var(--accent);}
+.inner-content{padding-top:116px;}
+
+/* EDITOR */
+.editor-wrap{display:flex;flex-direction:column;height:100dvh;overflow:hidden;}
+.editor-top{padding:52px 16px 12px;display:flex;align-items:center;gap:10px;background:var(--bg);border-bottom:1px solid var(--border);flex-shrink:0;}
+.editor-body{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch;}
+.editor-body::-webkit-scrollbar{display:none;}
+.editor-ch-title{width:100%;background:none;border:none;color:var(--text);font-family:'Playfair Display',serif;font-size:22px;font-weight:700;padding:0 0 12px;outline:none;caret-color:var(--accent);border-bottom:1px solid var(--border);margin-bottom:16px;display:block;}
+.editor-ch-title::placeholder{color:var(--text3);}
+.editor-ta{width:100%;background:none;border:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:16px;line-height:1.85;outline:none;resize:none;caret-color:var(--accent);padding:0 0 80px;min-height:400px;}
+.editor-ta::placeholder{color:var(--text3);font-style:italic;}
+.editor-foot{flex-shrink:0;border-top:1px solid var(--border);background:rgba(10,10,14,.97);backdrop-filter:blur(20px);}
+.toolbar{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;scrollbar-width:none;}
+.toolbar::-webkit-scrollbar{display:none;}
+.tbtn{min-width:38px;height:38px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:14px;font-weight:600;padding:0 12px;white-space:nowrap;flex-shrink:0;font-family:'DM Sans',sans-serif;}
+.tbtn:active{background:var(--border);}
+.wc{font-size:11px;color:var(--text3);text-align:right;padding:4px 16px 10px;}
+
+/* STATS */
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 16px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 10px;text-align:center;}
+.stat-val{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--accent);}
+.stat-lbl{font-size:10px;color:var(--text3);margin-top:2px;letter-spacing:.05em;}
+
+/* CANVAS */
+.canvas-wrap{padding:0 16px 8px;}
+.cvp{width:100%;height:500px;overflow:hidden;position:relative;background:var(--bg2);border-radius:var(--r);border:1px solid var(--border);touch-action:none;}
+.cvinner{width:1400px;height:1400px;position:absolute;top:0;left:0;transform-origin:0 0;}
+.cvsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.canvas-hint{font-size:11px;color:var(--text3);text-align:center;padding:6px 0 10px;}
+
+/* NODES */
+.pnode{position:absolute;min-width:130px;padding:10px 13px;border-radius:12px;border:2px solid;font-size:13px;font-weight:500;touch-action:none;user-select:none;}
+.pnode-type{font-size:10px;opacity:.65;margin-bottom:2px;text-transform:uppercase;letter-spacing:.08em;}
+.pnode-del{position:absolute;top:4px;right:4px;background:none;border:none;cursor:pointer;color:var(--text3);padding:3px;line-height:1;}
+.cnode{position:absolute;display:flex;flex-direction:column;align-items:center;touch-action:none;user-select:none;}
+.cavatar{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;border:3px solid;background:var(--bg3);font-family:'Playfair Display',serif;box-shadow:0 4px 18px rgba(0,0,0,.4);}
+.cname{font-size:11px;font-weight:500;margin-top:4px;text-align:center;max-width:68px;}
+.crole{font-size:9px;color:var(--text3);text-align:center;}
+
+/* LEGEND */
+.legend{display:flex;flex-wrap:wrap;gap:8px;padding:6px 16px 12px;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2);}
+.legend-line{width:18px;height:2px;border-radius:1px;}
+
+/* NOTES */
+.notes-grid{padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.note-card{border-radius:var(--r);padding:14px;cursor:pointer;border:1px solid var(--border);min-height:100px;display:flex;flex-direction:column;gap:5px;position:relative;overflow:hidden;background:var(--card);}
+.note-card:active{transform:scale(.96);}
+.note-title{font-size:13px;font-weight:600;line-height:1.3;padding-right:16px;}
+.note-body{font-size:12px;color:var(--text2);line-height:1.5;flex:1;}
+.note-tag{font-size:10px;font-weight:500;}
+.note-dot{width:6px;height:6px;border-radius:50%;position:absolute;top:12px;right:12px;}
+
+/* CHIPS */
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.chip{padding:6px 12px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--border);color:var(--text2);white-space:nowrap;transition:all .18s;}
+.chip.on{background:rgba(201,169,110,.15);color:var(--accent);border-color:var(--accent);}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;display:flex;align-items:flex-end;justify-content:center;}
+.modal{width:100%;max-width:430px;background:var(--bg3);border-radius:24px 24px 0 0;padding:22px 18px 44px;border:1px solid var(--border);border-bottom:none;max-height:92dvh;overflow-y:auto;}
+.modal::-webkit-scrollbar{display:none;}
+.modal-handle{width:38px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px;}
+.modal-title{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:14px;}
+.modal-input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 13px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;caret-color:var(--accent);margin-bottom:10px;}
+.modal-input:focus{border-color:var(--accent);}
+.modal-ta{resize:none;min-height:90px;}
+.modal-label{font-size:12px;color:var(--text2);margin-bottom:8px;display:block;}
+.color-row{display:flex;gap:8px;margin-bottom:14px;}
+.cdot{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .2s;}
+.cdot.sel{border-color:#fff;transform:scale(1.15);}
+.btn-row{display:flex;gap:8px;margin-top:6px;}
+.btn-p{flex:1;padding:14px;border-radius:12px;background:var(--accent);border:none;color:#0a0a0c;font-family:'DM Sans',sans-serif;font-weight:600;font-size:15px;cursor:pointer;}
+.btn-s{padding:14px 18px;border-radius:12px;background:var(--bg2);border:1px solid var(--border);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:15px;cursor:pointer;}
+.btn-d{padding:14px 18px;border-radius:12px;background:rgba(224,92,122,.12);border:1px solid rgba(224,92,122,.3);color:var(--danger);font-family:'DM Sans',sans-serif;font-size:15px;cursor:pointer;}
+.btn-p:active,.btn-s:active,.btn-d:active{transform:scale(.97);}
+.conn-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);cursor:pointer;margin-bottom:8px;transition:all .18s;}
+.conn-item.sel{border-color:var(--accent);background:rgba(201,169,110,.08);}
+
+/* EMPTY */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 30px;text-align:center;gap:10px;}
+.empty-icon{font-size:40px;opacity:.3;}
+.empty-title{font-family:'Playfair Display',serif;font-size:18px;color:var(--text2);}
+.empty-sub{font-size:13px;color:var(--text3);line-height:1.5;}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.pulse{animation:pulse 2s infinite;}
+.sdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;display:inline-block;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ---- STATE ----
+var COLORS = ["#c9a96e","#5ccea8","#e05c7a","#7c6af7","#5bb5e0","#e8a25c"];
+var LINK_TYPES = [
+  {key:"ally",    label:"Союзники",   stroke:"#5ccea8", dash:"none"},
+  {key:"enemy",   label:"Противники", stroke:"#e05c7a", dash:"5,3"},
+  {key:"mentor",  label:"Наставник",  stroke:"#7c6af7", dash:"2,3"},
+  {key:"romance", label:"Романтика",  stroke:"#c9a96e", dash:""},
+  {key:"neutral", label:"Знакомые",   stroke:"#55526a", dash:"4,4"},
+];
+var NOTE_TAGS = ["Сюжет","Мир","Стиль","Сцена","Лор","Идея"];
+var PLOT_TYPES = ["Завязка","Нарастание","Поворот","Кульминация","Развязка","Побочная","Флэшбэк"];
+var GENRES = ["Фэнтези","Sci-Fi","Детектив","Роман","Триллер","Хоррор","Историческое","Другое"];
+var ROLES = ["Протагонист","Антагонист","Союзник","Наставник","Загадочный","Второстепенный"];
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function wcount(t){return t.trim().split(/\s+/).filter(Boolean).length;}
+function ls_get(k){try{var s=localStorage.getItem(k);return s?JSON.parse(s):null;}catch(e){return null;}}
+function ls_set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+var state = {
+  books: ls_get("w_books") || [],
+  globalNotes: ls_get("w_notes") || [],
+  tab: 0,          // 0=books, 1=notes
+  openBookId: null,
+  bookTab: 0,       // 0=chapters,1=plot,2=chars,3=notes
+  editorChapterId: null,
+  modal: null,      // current modal name
+  modalData: {},
+  linkMode: false,
+  linkFrom: null,
+  noteFilter: "Все",
+  confirm: null,    // {msg, action}
+};
+
+function save(){
+  ls_set("w_books", state.books);
+  ls_set("w_notes", state.globalNotes);
+}
+
+var saveTimer = null;
+function scheduleSave(){ if(saveTimer)clearTimeout(saveTimer); saveTimer=setTimeout(save,1500); }
+
+// ---- RENDER ENGINE ----
+var app = document.getElementById("app");
+function r(){ app.innerHTML = render(); bindEvents(); }
+
+// ---- SVG ICONS ----
+var IC = {
+  books: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>',
+  notes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+  plus:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="20" height="20"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  back:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="20" height="20"><polyline points="15 18 9 12 15 6"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="16" height="16"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>',
+  link:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="16" height="16"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>',
+};
+
+// ---- HELPERS ----
+function chips(arr, sel, attr){
+  return arr.map(function(v){
+    return '<div class="chip'+(v===sel?' on':'')+'" data-'+attr+'="'+v+'">'+v+'</div>';
+  }).join('');
+}
+function colorDots(sel, attr){
+  return COLORS.map(function(c){
+    return '<div class="cdot'+(c===sel?' sel':'')+'" data-'+attr+'="'+c+'" style="background:'+c+'"></div>';
+  }).join('');
+}
+function linkTypeItems(sel){
+  return LINK_TYPES.map(function(t){
+    return '<div class="conn-item'+(t.key===sel?' sel':'')+'" data-ltype="'+t.key+'"><div style="width:20px;height:3px;border-radius:2px;background:'+t.stroke+'"></div><span style="font-size:14px">'+t.label+'</span></div>';
+  }).join('');
+}
+function tagColor(t){return t==="Сюжет"?"var(--accent)":t==="Стиль"?"var(--accent2)":t==="Мир"?"var(--success)":"var(--text3)";}
+
+// ---- MODAL RENDER ----
+function renderModal(){
+  var m = state.modal;
+  if(state.confirm){
+    return '<div class="modal-bg" data-close="confirm"><div class="modal"><div class="modal-handle"></div><div class="modal-title">'+state.confirm.msg+'</div><div class="btn-row"><button class="btn-s" data-act="confirmNo">Отмена</button><button class="btn-d" data-act="confirmYes">Удалить</button></div></div></div>';
+  }
+  if(!m) return '';
+
+  if(m==="addBook"){
+    var d=state.modalData;
+    return '<div class="modal-bg" data-close="modal"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Новая книга</div><input class="modal-input" id="mi-title" placeholder="Название..." value="'+(d.title||'')+'" /><span class="modal-label">Жанр</span><div class="chip-row">'+chips(GENRES,d.genre,"genre")+'</div><span class="modal-label">Цвет обложки</span><div class="color-row">'+colorDots(d.color||COLORS[0],"bcolor")+'</div><div class="btn-row"><button class="btn-s" data-act="closeModal">Отмена</button><button class="btn-p" data-act="createBook">Создать</button></div></div></div>';
+  }
+  if(m==="addChapter"){
+    var d=state.modalData;
+    return '<div class="modal-bg" data-close="modal"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Новая глава</div><input class="modal-input" id="mi-title" placeholder="Название главы..." value="'+(d.title||'')+'" /><div class="btn-row"><button class="btn-s" data-act="closeModal">Отмена</button><button class="btn-p" data-act="createChapter">Создать</button></div></div></div>';
+  }
+  if(m==="addPlotNode"){
+    var d=state.modalData;
+    return '<div class="modal-bg" data-close="modal"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Новое событие</div><span class="modal-label">Тип</span><div class="chip-row">'+chips(PLOT_TYPES,d.ptype||PLOT_TYPES[0],"ptype")+'</div><input class="modal-input" id="mi-ptext" placeholder="Описание..." value="'+(d.ptext||'')+'" /><span class="modal-label">Цвет</span><div class="color-row">'+colorDots(d.color||COLORS[0],"pcolor")+'</div><div class="btn-row"><button class="btn-s" data-act="closeModal">Отмена</button><button class="btn-p" data-act="createPlotNode">Добавить</button></div></div></div>';
+  }
+  if(m==="linkPlot"){
+    var d=state.modalData;
+    var b=getBook(); var nodes=b.plotNodes||[];
+    var fn=nodes.find(function(n){return n.id===d.from;})||{};
+    var tn=nodes.find(function(n){return n.id===d.to;})||{};
+    return '<div class="modal-bg" data-close="modal"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Связать события?</div><div style="font-size:14px;color:var(--text2);margin-bottom:18px">«'+fn.text+'» → «'+tn.text+'»</div><div class="btn-row"><button class="btn-s" data-act="closeModal">Отмена</button><button class="btn-p" data-act="confirmLinkPlot">Связать</button></div></div></div>';
+  }
+  if(m==="addChar"){
+    var d=state.modalData;
+    return '<div class="modal-bg" data-close="modal"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Новый персонаж</div><input class="modal-input" id="mi-cname" placeholder="Имя..." value="'+(d.cname||'')+'" /><span class="modal-label">Роль</span><div class="chip-row">'+chips(ROLES,d.crole||ROLES[2],"crole")+'</div><span class="modal-label">Цвет</span><div class="color-row">'+colorDots(d.color||COLORS[0],"ccolor")+'</div><div class="btn-row"><button class="btn-s" data-act="closeModal">Отмена</button><button class="btn-p" data-act="createChar">Добавить</button></div></div></div>';
+  }
+  if(m==="linkChar"){
+    var d=state.modalData;
+    return '<div class="modal-bg" data-close="modal"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Тип отношений</div>'+linkTypeItems(d.ltype||"ally")+'<div class="btn-row" style="margin-top:8px"><button class="btn-s" data-act="closeModal">Отмена</button><button class="btn-p" data-act="confirmLinkChar">Связать</button></div></div></div>';
+  }
+  if(m==="charDetail"){
+    var d=state.modalData; var b=getBook();
+    var ch=b.chars.find(function(c){return c.id===d.charId;})||{};
+    var links=(b.charLinks||[]).filter(function(l){return l.from===ch.id||l.to===ch.id;});
+    var linksHtml='';
+    links.forEach(function(l){
+      var oid=l.from===ch.id?l.to:l.from;
+      var other=b.chars.find(function(c){return c.id===oid;})||{};
+      var lt=LINK_TYPES.find(function(t){return t.key===l.type;})||LINK_TYPES[4];
+      linksHtml+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="width:8px;height:8px;border-radius:50%;background:'+lt.stroke+';flex-shrink:0"></div><span style="font-size:13px;flex:1">'+other.name+'</span><span style="font-size:11px;color:var(--text3)">'+lt.label+'</span><button class="ibtn red" style="width:30px;height:30px" data-act="delLink" data-lid="'+l.id+'">'+IC.trash+'</button></div>';
+    });
+    var linksSection = links.length ? '<div style="background:var(--bg2);border-radius:12px;padding:14px;margin-bottom:14px"><div style="font-size:11px;color:var(--text3);margin-bottom:10px;text-transform:uppercase;letter-spacing:.1em">Связи</div>'+linksHtml+'</div>' : '';
+    return '<div class="modal-bg" data-close="modal"><div class="modal"><div class="modal-handle"></div><div style="display:flex;align-items:center;gap:14px;margin-bottom:16px"><div class="cavatar" style="border-color:'+ch.color+';color:'+ch.color+';width:62px;height:62px;font-size:24px">'+ch.emoji+'</div><div><div style="font-family:Playfair Display,serif;font-size:22px;font-weight:700">'+ch.name+'</div><div style="font-size:13px;color:var(--text2);margin-top:2px">'+ch.role+'</div></div></div>'+linksSection+'<div class="btn-row"><button class="btn-d" data-act="deleteCharFromDetail" data-cid="'+ch.id+'">Удалить</button><button class="btn-p" data-act="closeModal">Закрыть</button></div></div></div>';
+  }
+  if(m==="addNote"){
+    var d=state.modalData;
+    return '<div class="modal-bg" data-close="modal"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Новая заметка</div><input class="modal-input" id="mi-ntitle" placeholder="Заголовок..." value="'+(d.ntitle||'')+'" /><textarea class="modal-input modal-ta" id="mi-nbody" placeholder="Идея...">'+(d.nbody||'')+'</textarea><span class="modal-label">Категория</span><div class="chip-row">'+chips(NOTE_TAGS,d.ntag||NOTE_TAGS[0],"ntag")+'</div><div class="btn-row"><button class="btn-s" data-act="closeModal">Отмена</button><button class="btn-p" data-act="createNote">Сохранить</button></div></div></div>';
+  }
+  return '';
+}
+
+// ---- BOOK ACCESS ----
+function getBook(){ return state.books.find(function(b){return b.id===state.openBookId;})||null; }
+function updateBook(b){ state.books=state.books.map(function(x){return x.id===b.id?b:x;}); scheduleSave(); }
+
+// ---- CANVAS RENDER ----
+function renderCanvas(nodes, conns, isChar){
+  var nodesHtml='', svgLines='';
+  if(isChar){
+    var charLinks = conns;
+    charLinks.forEach(function(l){
+      var fc=nodes.find(function(c){return c.id===l.from;}), tc=nodes.find(function(c){return c.id===l.to;});
+      if(!fc||!tc) return;
+      var lt=LINK_TYPES.find(function(t){return t.key===l.type;})||LINK_TYPES[4];
+      var fx=fc.x+27,fy=fc.y+27,tx=tc.x+27,ty=tc.y+27,mx=(fx+tx)/2,my=(fy+ty)/2;
+      svgLines+='<line x1="'+fx+'" y1="'+fy+'" x2="'+tx+'" y2="'+ty+'" stroke="'+lt.stroke+'" stroke-width="1.5" stroke-dasharray="'+lt.dash+'" opacity="0.7"/>';
+      svgLines+='<text x="'+mx+'" y="'+(my-5)+'" fill="'+lt.stroke+'" font-size="9" text-anchor="middle" opacity="0.85" font-family="DM Sans">'+lt.label+'</text>';
+    });
+    nodes.forEach(function(ch){
+      var isLF = state.linkMode && state.linkFrom===ch.id;
+      nodesHtml+='<div class="cnode" data-nid="'+ch.id+'" style="left:'+ch.x+'px;top:'+ch.y+'px;cursor:'+(state.linkMode?'pointer':'grab')+(isLF?';outline:2px solid var(--accent);outline-offset:4px;border-radius:30px':'')+'">';
+      nodesHtml+='<div class="cavatar" style="border-color:'+ch.color+';color:'+ch.color+'">'+ch.emoji+'</div>';
+      nodesHtml+='<div class="cname">'+ch.name+'</div><div class="crole">'+ch.role+'</div>';
+      nodesHtml+='</div>';
+    });
+  } else {
+    conns.forEach(function(c){
+      var fn=nodes.find(function(n){return n.id===c.from;}),tn=nodes.find(function(n){return n.id===c.to;});
+      if(!fn||!tn) return;
+      var fx=fn.x+65,fy=fn.y+28,tx=tn.x+65,ty=tn.y+28;
+      svgLines+='<line x1="'+fx+'" y1="'+fy+'" x2="'+tx+'" y2="'+ty+'" stroke="rgba(255,255,255,.18)" stroke-width="1.5" stroke-dasharray="5,4"/>';
+    });
+    nodes.forEach(function(node){
+      var isLF = state.linkMode && state.linkFrom===node.id;
+      nodesHtml+='<div class="pnode" data-nid="'+node.id+'" style="left:'+node.x+'px;top:'+node.y+'px;border-color:'+node.color+';background:'+node.color+'14;color:'+node.color+';cursor:'+(state.linkMode?'pointer':'grab')+(isLF?';outline:2px solid var(--accent)':'')+'">';
+      nodesHtml+='<div class="pnode-type">'+node.type+'</div>';
+      nodesHtml+='<div style="color:var(--text);font-size:13px">'+node.text+'</div>';
+      if(!state.linkMode) nodesHtml+='<button class="pnode-del" data-act="delPlotNode" data-nid="'+node.id+'">'+IC.trash+'</button>';
+      nodesHtml+='</div>';
+    });
+  }
+  return '<div class="cvp" id="cvp"><svg class="cvsvg">'+svgLines+'</svg><div class="cvinner" id="cvinner">'+nodesHtml+'</div></div>';
+}
+
+// ---- MAIN RENDER ----
+function render(){
+  var out = '';
+  // MODAL
+  out += renderModal();
+
+  var book = getBook();
+
+  // EDITOR VIEW
+  if(state.editorChapterId && book){
+    var ch = book.chapters.find(function(c){return c.id===state.editorChapterId;});
+    if(ch){
+      var wc = wcount(ch.text||'');
+      out += '<div class="editor-wrap"><div class="editor-top"><button class="ibtn" data-act="editorBack">'+IC.back+'</button><div style="flex:1;min-width:0"><div style="font-size:11px;color:var(--text3);margin-bottom:1px">Глава</div><div style="font-size:12px;color:var(--success);display:flex;align-items:center;gap:5px"><span class="sdot pulse" style="background:var(--success)"></span>Автосохранение</div></div><span style="font-size:12px;color:var(--text3);margin-right:8px">'+wc+' сл.</span><button class="ibtn red" data-act="deleteChapterFromEditor">'+IC.trash+'</button></div>';
+      out += '<div class="editor-body"><input class="editor-ch-title" id="ed-title" value="'+escHtml(ch.title)+'" placeholder="Название главы..."/><textarea class="editor-ta" id="ed-text" placeholder="Начни писать...">'+escHtml(ch.text||'')+'</textarea></div>';
+      out += '<div class="editor-foot"><div class="toolbar"><button class="tbtn" data-ins=" — ">—</button><button class="tbtn" data-ins="«»">«»</button><button class="tbtn" data-ins="\n\n\t">¶</button><button class="tbtn" data-ins="* * *\n\n">***</button><button class="tbtn" data-ins="★ ">★</button></div><div class="wc">'+wc+' слов · ~'+Math.max(1,Math.round(wc/250))+' мин. чтения</div></div></div>';
+      return out;
+    }
+  }
+
+  // BOOK VIEW
+  if(book){
+    var bt = state.bookTab;
+    var chapters = book.chapters||[], plotNodes=book.plotNodes||[], plotConns=book.plotConns||[], chars=book.chars||[], charLinks=book.charLinks||[], bookNotes=book.notes||[];
+    var totalWords = chapters.reduce(function(s,c){return s+(c.words||0);},0);
+
+    out += '<div class="inner-bar"><div class="inner-bar-top"><button class="ibtn" data-act="closeBook">'+IC.back+'</button><div style="flex:1;min-width:0"><div class="inner-bar-title">'+escHtml(book.title)+'</div><div class="inner-bar-sub">'+(book.genre||'')+'</div></div></div><div class="inner-tabs">'+['Главы','Сюжет','Герои','Заметки'].map(function(t,i){return '<div class="itab'+(bt===i?' active':'')+'" data-btab="'+i+'">'+t+'</div>';}).join('')+'</div></div>';
+    out += '<div class="inner-content">';
+
+    if(bt===0){
+      // CHAPTERS
+      out += '<div class="screen"><div class="hdr"><div><div class="hdr-title">Главы</div><div class="hdr-sub">'+totalWords.toLocaleString()+' слов · '+chapters.length+' глав</div></div><button class="ibtn" data-act="openAddChapter">'+IC.plus+'</button></div>';
+      if(chapters.length>0) out+='<div class="stat-row"><div class="stat-card"><div class="stat-val">'+totalWords.toLocaleString()+'</div><div class="stat-lbl">Слов</div></div><div class="stat-card"><div class="stat-val">'+chapters.length+'</div><div class="stat-lbl">Глав</div></div></div>';
+      if(chapters.length===0){out+='<div class="empty"><div class="empty-icon">✍️</div><div class="empty-title">Пока нет глав</div><div class="empty-sub">Нажми + чтобы добавить первую</div></div>';}
+      else{
+        out+='<div class="card-list">';
+        chapters.forEach(function(ch,i){
+          out+='<div class="card" data-act="openChapter" data-cid="'+ch.id+'"><div class="card-icon" style="background:rgba(201,169,110,.08);border-color:rgba(201,169,110,.25);color:var(--accent)">'+(i+1)+'</div><div class="card-info"><div class="card-title">'+escHtml(ch.title)+'</div><div class="card-meta">'+(ch.words>0?ch.words.toLocaleString()+' слов':'Пусто')+'</div></div><button class="ibtn red" style="width:34px;height:34px" data-act="deleteChapter" data-cid="'+ch.id+'" onclick="event.stopPropagation()">'+IC.trash+'</button></div>';
+        });
+        out+='</div>';
+      }
+      out+='</div>';
+    }
+
+    if(bt===1){
+      // PLOT
+      out += '<div class="screen"><div class="hdr"><div><div class="hdr-title">Карта сюжета</div><div class="hdr-sub">'+plotNodes.length+' событий · '+plotConns.length+' связей</div></div><div class="ibtn-row"><button class="ibtn'+(state.linkMode?' link-on':'')+'" data-act="toggleLinkMode">'+IC.link+'</button><button class="ibtn" data-act="openAddPlotNode">'+IC.plus+'</button></div></div>';
+      if(state.linkMode) out+='<div style="margin:0 16px 10px;padding:10px 14px;border-radius:12px;background:rgba(201,169,110,.08);border:1px solid rgba(201,169,110,.3);font-size:13px;color:var(--accent)">'+(state.linkFrom?'Выбери второе событие':'Выбери первое событие')+'</div>';
+      if(plotNodes.length===0){out+='<div class="empty"><div class="empty-icon">🗺️</div><div class="empty-title">Карта пуста</div><div class="empty-sub">Добавь первое событие</div></div>';}
+      else{out+='<div class="canvas-wrap">'+renderCanvas(plotNodes,plotConns,false)+'<div class="canvas-hint">✦ Один палец — перемещение · Два — масштаб</div></div>';}
+      out+='</div>';
+    }
+
+    if(bt===2){
+      // CHARS
+      out += '<div class="screen"><div class="hdr"><div><div class="hdr-title">Персонажи</div><div class="hdr-sub">'+chars.length+' персонажей · '+charLinks.length+' связей</div></div><div class="ibtn-row"><button class="ibtn'+(state.linkMode?' link-on':'')+'" data-act="toggleLinkMode">'+IC.link+'</button><button class="ibtn" data-act="openAddChar">'+IC.plus+'</button></div></div>';
+      if(state.linkMode) out+='<div style="margin:0 16px 10px;padding:10px 14px;border-radius:12px;background:rgba(201,169,110,.08);border:1px solid rgba(201,169,110,.3);font-size:13px;color:var(--accent)">'+(state.linkFrom?'Выбери второго персонажа':'Выбери первого персонажа')+'</div>';
+      out += '<div class="legend">'+LINK_TYPES.map(function(t){return '<div class="legend-item"><div class="legend-line" style="background:'+t.stroke+'"></div>'+t.label+'</div>';}).join('')+'</div>';
+      if(chars.length===0){out+='<div class="empty"><div class="empty-icon">👥</div><div class="empty-title">Нет персонажей</div><div class="empty-sub">Добавь первого персонажа</div></div>';}
+      else{out+='<div class="canvas-wrap">'+renderCanvas(chars,charLinks,true)+'<div class="canvas-hint">✦ Один палец — перемещение · Два — масштаб · Нажми для деталей</div></div>';}
+      out+='</div>';
+    }
+
+    if(bt===3){
+      out += renderNotes(bookNotes, true);
+    }
+
+    out += '</div>';
+    return out;
+  }
+
+  // ROOT TABS
+  out += '<div class="tabbar">'+[{l:'Книги',ic:IC.books},{l:'Заметки',ic:IC.notes}].map(function(t,i){return '<button class="tab-btn'+(state.tab===i?' active':'')+'" data-gtab="'+i+'">'+t.ic+'<span>'+t.l+'</span></button>';}).join('')+'</div>';
+
+  if(state.tab===0){
+    // BOOKS LIST
+    out += '<div class="screen"><div class="hdr"><div><div class="hdr-title">Мои книги</div><div class="hdr-sub">'+state.books.length+' проектов</div></div><button class="ibtn" data-act="openAddBook">'+IC.plus+'</button></div>';
+    if(state.books.length===0){out+='<div class="empty"><div class="empty-icon">📚</div><div class="empty-title">Пока нет книг</div><div class="empty-sub">Нажми + чтобы начать новый проект</div></div>';}
+    else{
+      out+='<div class="card-list">';
+      state.books.forEach(function(b){
+        var tw=(b.chapters||[]).reduce(function(s,c){return s+(c.words||0);},0);
+        out+='<div class="card" data-act="openBook" data-bid="'+b.id+'"><div class="book-cover" style="background:'+b.color+'14;border-color:'+b.color+'40"><div class="book-spine" style="background:'+b.color+'"></div><span style="font-size:20px;position:relative;z-index:1">'+b.title[0]+'</span></div><div class="card-info"><div class="card-title">'+escHtml(b.title)+'</div><div class="card-meta">'+b.genre+' · '+(b.chapters||[]).length+' гл. · '+tw.toLocaleString()+' сл.</div></div><button class="ibtn red" style="width:34px;height:34px" data-act="deleteBook" data-bid="'+b.id+'" onclick="event.stopPropagation()">'+IC.trash+'</button></div>';
+      });
+      out+='</div>';
+    }
+    out+='</div>';
+  }
+  if(state.tab===1){
+    out += renderNotes(state.globalNotes, false);
+  }
+
+  return out;
+}
+
+function renderNotes(notes, isBook){
+  var filter = state.noteFilter||'Все';
+  var filtered = filter==='Все'?notes:notes.filter(function(n){return n.tag===filter;});
+  var out = '<div class="screen"><div class="hdr"><div><div class="hdr-title">Заметки</div><div class="hdr-sub">'+notes.length+' заметок</div></div><button class="ibtn" data-act="openAddNote">'+IC.plus+'</button></div>';
+  out += '<div style="padding:0 16px 12px;overflow-x:auto;display:flex;gap:6px;scrollbar-width:none">'+['Все'].concat(NOTE_TAGS).map(function(t){return '<div class="chip'+(filter===t?' on':'')+'" style="white-space:nowrap" data-nfilter="'+t+'">'+t+'</div>';}).join('')+'</div>';
+  if(filtered.length===0){out+='<div class="empty"><div class="empty-icon">💡</div><div class="empty-title">Пока пусто</div><div class="empty-sub">Записывай идеи пока не забыл</div></div>';}
+  else{
+    out+='<div class="notes-grid">';
+    filtered.forEach(function(note){
+      var tc=tagColor(note.tag);
+      out+='<div class="note-card"><div class="note-dot" style="background:'+tc+'"></div><div class="note-title">'+escHtml(note.title)+'</div><div class="note-body">'+escHtml(note.body||'')+'</div><div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px"><div class="note-tag" style="color:'+tc+'">#'+note.tag+'</div><button class="ibtn" style="width:28px;height:28px;background:none;border:none;color:var(--text3)" data-act="deleteNote" data-nid="'+note.id+'" data-isbook="'+(isBook?1:0)+'">'+IC.trash+'</button></div></div>';
+    });
+    out+='</div>';
+  }
+  out+='</div>';
+  return out;
+}
+
+function escHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ---- CANVAS PAN+ZOOM ----
+var cvState = {x:0, y:0, scale:1};
+var cvPan = null, cvPinch = null;
+
+function initCanvas(){
+  var cvp = document.getElementById('cvp');
+  if(!cvp) return;
+  var inner = document.getElementById('cvinner');
+  cvState = {x:0,y:0,scale:1};
+  applyTransform();
+
+  cvp.addEventListener('touchstart', function(e){
+    if(e.touches.length===1){
+      // check if touching a node - let node drag handle it
+      if(e.target.closest('[data-nid]')) return;
+      cvPan = {sx: e.touches[0].clientX - cvState.x, sy: e.touches[0].clientY - cvState.y};
+      cvPinch = null;
+    } else if(e.touches.length===2){
+      cvPan=null;
+      var dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY;
+      cvPinch={dist:Math.hypot(dx,dy),scale:cvState.scale};
+    }
+    e.preventDefault();
+  },{passive:false});
+
+  cvp.addEventListener('touchmove', function(e){
+    e.preventDefault();
+    if(cvPan && e.touches.length===1){
+      cvState.x = e.touches[0].clientX - cvPan.sx;
+      cvState.y = e.touches[0].clientY - cvPan.sy;
+      applyTransform();
+    } else if(cvPinch && e.touches.length===2){
+      var dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY;
+      cvState.scale = Math.min(3,Math.max(0.2,cvPinch.scale*Math.hypot(dx,dy)/cvPinch.dist));
+      applyTransform();
+    }
+  },{passive:false});
+
+  cvp.addEventListener('touchend', function(){ cvPan=null; cvPinch=null; });
+}
+
+function applyTransform(){
+  var inner=document.getElementById('cvinner');
+  if(inner) inner.style.transform='translate('+cvState.x+'px,'+cvState.y+'px) scale('+cvState.scale+')';
+}
+
+// ---- NODE DRAG ----
+var nodeDrag = null;
+function initNodeDrag(){
+  var inner = document.getElementById('cvinner');
+  if(!inner) return;
+  inner.querySelectorAll('[data-nid]').forEach(function(el){
+    el.addEventListener('touchstart', function(e){
+      if(state.linkMode) return;
+      e.stopPropagation();
+      var nid = el.getAttribute('data-nid');
+      var book = getBook();
+      var isChar = state.bookTab===2;
+      var arr = isChar ? (book.chars||[]) : (book.plotNodes||[]);
+      var node = arr.find(function(n){return n.id===nid;});
+      if(!node) return;
+      nodeDrag = {id:nid,isChar:isChar,sx:e.touches[0].clientX,sy:e.touches[0].clientY,nx:node.x,ny:node.y};
+      e.preventDefault();
+    },{passive:false});
+  });
+
+  document.addEventListener('touchmove', function(e){
+    if(!nodeDrag) return;
+    e.preventDefault();
+    var dx=(e.touches[0].clientX-nodeDrag.sx)/cvState.scale;
+    var dy=(e.touches[0].clientY-nodeDrag.sy)/cvState.scale;
+    var nx=Math.max(4,nodeDrag.nx+dx), ny=Math.max(4,nodeDrag.ny+dy);
+    var book=getBook();
+    if(nodeDrag.isChar){
+      book.chars=book.chars.map(function(c){return c.id===nodeDrag.id?Object.assign({},c,{x:nx,y:ny}):c;});
+    } else {
+      book.plotNodes=book.plotNodes.map(function(n){return n.id===nodeDrag.id?Object.assign({},n,{x:nx,y:ny}):n;});
+    }
+    updateBook(book);
+    var el=document.querySelector('[data-nid="'+nodeDrag.id+'"]');
+    if(el){el.style.left=nx+'px';el.style.top=ny+'px';}
+    // redraw SVG lines
+    var svgEl = document.querySelector('.cvsvg');
+    if(svgEl){
+      var nodes=nodeDrag.isChar?(book.chars||[]):(book.plotNodes||[]);
+      var conns=nodeDrag.isChar?(book.charLinks||[]):(book.plotConns||[]);
+      svgEl.innerHTML = buildSVGLines(nodes,conns,nodeDrag.isChar);
+    }
+  },{passive:false});
+
+  document.addEventListener('touchend', function(){ nodeDrag=null; });
+}
+
+function buildSVGLines(nodes,conns,isChar){
+  var lines='';
+  if(isChar){
+    conns.forEach(function(l){
+      var fc=nodes.find(function(c){return c.id===l.from;}),tc=nodes.find(function(c){return c.id===l.to;});
+      if(!fc||!tc) return;
+      var lt=LINK_TYPES.find(function(t){return t.key===l.type;})||LINK_TYPES[4];
+      var fx=fc.x+27,fy=fc.y+27,tx=tc.x+27,ty=tc.y+27,mx=(fx+tx)/2,my=(fy+ty)/2;
+      lines+='<line x1="'+fx+'" y1="'+fy+'" x2="'+tx+'" y2="'+ty+'" stroke="'+lt.stroke+'" stroke-width="1.5" stroke-dasharray="'+lt.dash+'" opacity="0.7"/>';
+      lines+='<text x="'+mx+'" y="'+(my-5)+'" fill="'+lt.stroke+'" font-size="9" text-anchor="middle" opacity="0.85" font-family="DM Sans">'+lt.label+'</text>';
+    });
+  } else {
+    conns.forEach(function(c){
+      var fn=nodes.find(function(n){return n.id===c.from;}),tn=nodes.find(function(n){return n.id===c.to;});
+      if(!fn||!tn) return;
+      lines+='<line x1="'+(fn.x+65)+'" y1="'+(fn.y+28)+'" x2="'+(tn.x+65)+'" y2="'+(tn.y+28)+'" stroke="rgba(255,255,255,.18)" stroke-width="1.5" stroke-dasharray="5,4"/>';
+    });
+  }
+  return lines;
+}
+
+// ---- EDITOR AUTOSAVE ----
+var edSaveTimer = null;
+function initEditor(){
+  var title = document.getElementById('ed-title');
+  var ta = document.getElementById('ed-text');
+  if(!title||!ta) return;
+
+  function edSave(){
+    var book=getBook(); if(!book) return;
+    var cid=state.editorChapterId;
+    var t=title.value, tx=ta.value, wc=wcount(tx);
+    book.chapters=book.chapters.map(function(c){return c.id===cid?Object.assign({},c,{title:t,text:tx,words:wc}):c;});
+    updateBook(book);
+    var wcEl=document.querySelector('.wc');
+    if(wcEl) wcEl.textContent=wc+' слов · ~'+Math.max(1,Math.round(wc/250))+' мин. чтения';
+  }
+
+  function schedule(){ if(edSaveTimer)clearTimeout(edSaveTimer); edSaveTimer=setTimeout(edSave,1500); }
+  title.addEventListener('input', schedule);
+  ta.addEventListener('input', schedule);
+
+  // toolbar insert buttons
+  document.querySelectorAll('[data-ins]').forEach(function(btn){
+    btn.addEventListener('mousedown', function(e){ e.preventDefault(); });
+    btn.addEventListener('click', function(){
+      var ins=btn.getAttribute('data-ins');
+      var pos=ta.selectionStart;
+      ta.value=ta.value.slice(0,pos)+ins+ta.value.slice(pos);
+      ta.selectionStart=ta.selectionEnd=pos+ins.length;
+      ta.focus();
+      schedule();
+    });
+  });
+}
+
+// ---- EVENT BINDING ----
+function bindEvents(){
+  // Global tab
+  document.querySelectorAll('[data-gtab]').forEach(function(el){
+    el.addEventListener('click', function(){
+      state.tab=parseInt(el.getAttribute('data-gtab'));
+      state.noteFilter='Все';
+      r();
+    });
+  });
+
+  // Book tab
+  document.querySelectorAll('[data-btab]').forEach(function(el){
+    el.addEventListener('click', function(){
+      state.bookTab=parseInt(el.getAttribute('data-btab'));
+      state.linkMode=false; state.linkFrom=null;
+      state.noteFilter='Все';
+      r();
+    });
+  });
+
+  // Note filter
+  document.querySelectorAll('[data-nfilter]').forEach(function(el){
+    el.addEventListener('click', function(){
+      state.noteFilter=el.getAttribute('data-nfilter'); r();
+    });
+  });
+
+  // Modal chips
+  document.querySelectorAll('[data-genre]').forEach(function(el){
+    el.addEventListener('click', function(){ state.modalData.genre=el.getAttribute('data-genre'); r(); });
+  });
+  document.querySelectorAll('[data-bcolor]').forEach(function(el){
+    el.addEventListener('click', function(){ state.modalData.color=el.getAttribute('data-bcolor'); r(); });
+  });
+  document.querySelectorAll('[data-ptype]').forEach(function(el){
+    el.addEventListener('click', function(){ state.modalData.ptype=el.getAttribute('data-ptype'); r(); });
+  });
+  document.querySelectorAll('[data-pcolor]').forEach(function(el){
+    el.addEventListener('click', function(){ state.modalData.color=el.getAttribute('data-pcolor'); r(); });
+  });
+  document.querySelectorAll('[data-crole]').forEach(function(el){
+    el.addEventListener('click', function(){ state.modalData.crole=el.getAttribute('data-crole'); r(); });
+  });
+  document.querySelectorAll('[data-ccolor]').forEach(function(el){
+    el.addEventListener('click', function(){ state.modalData.color=el.getAttribute('data-ccolor'); r(); });
+  });
+  document.querySelectorAll('[data-ltype]').forEach(function(el){
+    el.addEventListener('click', function(){ state.modalData.ltype=el.getAttribute('data-ltype'); r(); });
+  });
+  document.querySelectorAll('[data-ntag]').forEach(function(el){
+    el.addEventListener('click', function(){ state.modalData.ntag=el.getAttribute('data-ntag'); r(); });
+  });
+
+  // Modal close on bg
+  document.querySelectorAll('[data-close="modal"]').forEach(function(el){
+    el.addEventListener('click', function(e){ if(e.target===el){state.modal=null;state.modalData={};r();} });
+  });
+  document.querySelectorAll('[data-close="confirm"]').forEach(function(el){
+    el.addEventListener('click', function(e){ if(e.target===el){state.confirm=null;r();} });
+  });
+
+  // Node click (link mode)
+  document.querySelectorAll('[data-nid]').forEach(function(el){
+    el.addEventListener('click', function(e){
+      if(!state.linkMode) return;
+      var nid=el.getAttribute('data-nid');
+      if(!state.linkFrom){ state.linkFrom=nid; r(); return; }
+      if(state.linkFrom===nid){ state.linkFrom=null; r(); return; }
+      if(state.bookTab===1){
+        state.modal='linkPlot'; state.modalData={from:state.linkFrom,to:nid};
+      } else {
+        state.modal='linkChar'; state.modalData={from:state.linkFrom,to:nid,ltype:'ally'};
+      }
+      r();
+    });
+    // char detail on tap (non-link)
+    el.addEventListener('click', function(){
+      if(state.linkMode||state.bookTab!==2) return;
+      state.modal='charDetail'; state.modalData={charId:el.getAttribute('data-nid')}; r();
+    });
+  });
+
+  // Actions
+  document.querySelectorAll('[data-act]').forEach(function(el){
+    el.addEventListener('click', function(e){
+      var act=el.getAttribute('data-act');
+
+      if(act==='openAddBook'){ state.modal='addBook'; state.modalData={color:COLORS[0]}; r(); }
+      if(act==='closeModal'){ state.modal=null; state.modalData={}; r(); }
+      if(act==='createBook'){
+        var title=document.getElementById('mi-title');
+        if(!title||!title.value.trim()) return;
+        state.books.push({id:uid(),title:title.value.trim(),genre:state.modalData.genre||'Без жанра',color:state.modalData.color||COLORS[0],chapters:[],plotNodes:[],plotConns:[],chars:[],charLinks:[],notes:[]});
+        state.modal=null; state.modalData={}; save(); r();
+      }
+      if(act==='openBook'){ state.openBookId=el.getAttribute('data-bid'); state.bookTab=0; state.linkMode=false; state.linkFrom=null; r(); }
+      if(act==='closeBook'){ state.openBookId=null; r(); }
+      if(act==='deleteBook'){
+        e.stopPropagation();
+        var bid=el.getAttribute('data-bid');
+        var bname=(state.books.find(function(b){return b.id===bid;})||{}).title||'книгу';
+        state.confirm={msg:'Удалить «'+bname+'»? Все данные удалятся.',action:function(){state.books=state.books.filter(function(b){return b.id!==bid;});save();r();}};
+        r();
+      }
+      if(act==='openAddChapter'){ state.modal='addChapter'; state.modalData={}; r(); }
+      if(act==='createChapter'){
+        var title=document.getElementById('mi-title');
+        if(!title||!title.value.trim()) return;
+        var book=getBook();
+        book.chapters.push({id:uid(),title:title.value.trim(),words:0,text:''});
+        updateBook(book); state.modal=null; state.modalData={}; r();
+      }
+      if(act==='openChapter'){ state.editorChapterId=el.getAttribute('data-cid'); r(); }
+      if(act==='editorBack'){
+        if(edSaveTimer){clearTimeout(edSaveTimer); edSaveTimer=null;}
+        var title=document.getElementById('ed-title'), ta=document.getElementById('ed-text');
+        if(title&&ta){
+          var book=getBook(), cid=state.editorChapterId, tx=ta.value, wc=wcount(tx);
+          book.chapters=book.chapters.map(function(c){return c.id===cid?Object.assign({},c,{title:title.value,text:tx,words:wc}):c;});
+          updateBook(book);
+        }
+        state.editorChapterId=null; r();
+      }
+      if(act==='deleteChapter'){
+        e.stopPropagation();
+        var cid=el.getAttribute('data-cid');
+        state.confirm={msg:'Удалить главу? Это нельзя отменить.',action:function(){var b=getBook();b.chapters=b.chapters.filter(function(c){return c.id!==cid;});updateBook(b);r();}};
+        r();
+      }
+      if(act==='deleteChapterFromEditor'){
+        var cid=state.editorChapterId;
+        state.confirm={msg:'Удалить главу? Это нельзя отменить.',action:function(){var b=getBook();b.chapters=b.chapters.filter(function(c){return c.id!==cid;});updateBook(b);state.editorChapterId=null;r();}};
+        r();
+      }
+      if(act==='toggleLinkMode'){ state.linkMode=!state.linkMode; state.linkFrom=null; r(); }
+      if(act==='openAddPlotNode'){ state.modal='addPlotNode'; state.modalData={ptype:PLOT_TYPES[0],color:COLORS[0]}; r(); }
+      if(act==='createPlotNode'){
+        var ptext=document.getElementById('mi-ptext');
+        if(!ptext||!ptext.value.trim()) return;
+        var book=getBook();
+        if(!book.plotNodes) book.plotNodes=[];
+        book.plotNodes.push({id:uid(),x:60,y:60,type:state.modalData.ptype||PLOT_TYPES[0],text:ptext.value.trim(),color:state.modalData.color||COLORS[0]});
+        updateBook(book); state.modal=null; state.modalData={}; r();
+      }
+      if(act==='delPlotNode'){
+        e.stopPropagation();
+        var nid=el.getAttribute('data-nid');
+        state.confirm={msg:'Удалить событие? Связи тоже удалятся.',action:function(){var b=getBook();b.plotNodes=b.plotNodes.filter(function(n){return n.id!==nid;});b.plotConns=(b.plotConns||[]).filter(function(c){return c.from!==nid&&c.to!==nid;});updateBook(b);r();}};
+        r();
+      }
+      if(act==='confirmLinkPlot'){
+        var book=getBook(); var d=state.modalData;
+        if(!book.plotConns) book.plotConns=[];
+        var exists=book.plotConns.find(function(c){return (c.from===d.from&&c.to===d.to)||(c.from===d.to&&c.to===d.from);});
+        if(!exists) book.plotConns.push({id:uid(),from:d.from,to:d.to});
+        updateBook(book); state.modal=null; state.modalData={}; state.linkMode=false; state.linkFrom=null; r();
+      }
+      if(act==='openAddChar'){ state.modal='addChar'; state.modalData={crole:ROLES[2],color:COLORS[0]}; r(); }
+      if(act==='createChar'){
+        var cname=document.getElementById('mi-cname');
+        if(!cname||!cname.value.trim()) return;
+        var book=getBook();
+        if(!book.chars) book.chars=[];
+        var nm=cname.value.trim();
+        book.chars.push({id:uid(),x:60,y:60,name:nm,role:state.modalData.crole||ROLES[2],emoji:nm[0].toUpperCase(),color:state.modalData.color||COLORS[0]});
+        updateBook(book); state.modal=null; state.modalData={}; r();
+      }
+      if(act==='confirmLinkChar'){
+        var book=getBook(); var d=state.modalData;
+        if(!book.charLinks) book.charLinks=[];
+        var exists=book.charLinks.find(function(l){return (l.from===d.from&&l.to===d.to)||(l.from===d.to&&l.to===d.from);});
+        if(!exists) book.charLinks.push({id:uid(),from:d.from,to:d.to,type:d.ltype||'ally'});
+        updateBook(book); state.modal=null; state.modalData={}; state.linkMode=false; state.linkFrom=null; r();
+      }
+      if(act==='charDetail'||act==='deleteCharFromDetail'){
+        if(act==='deleteCharFromDetail'){
+          var cid=el.getAttribute('data-cid');
+          state.confirm={msg:'Удалить персонажа? Все его связи тоже удалятся.',action:function(){var b=getBook();b.chars=b.chars.filter(function(c){return c.id!==cid;});b.charLinks=(b.charLinks||[]).filter(function(l){return l.from!==cid&&l.to!==cid;});updateBook(b);state.modal=null;state.modalData={};r();}};
+          r();
+        }
+      }
+      if(act==='delLink'){
+        var lid=el.getAttribute('data-lid');
+        var book=getBook();
+        book.charLinks=(book.charLinks||[]).filter(function(l){return l.id!==lid;});
+        updateBook(book);
+        // re-render just the modal
+        state.modal='charDetail'; // keep modal, refresh
+        r();
+      }
+      if(act==='openAddNote'){ state.modal='addNote'; state.modalData={ntag:NOTE_TAGS[0]}; r(); }
+      if(act==='createNote'){
+        var ntitle=document.getElementById('mi-ntitle'), nbody=document.getElementById('mi-nbody');
+        if(!ntitle||!ntitle.value.trim()) return;
+        var note={id:uid(),title:ntitle.value.trim(),body:(nbody?nbody.value:''),tag:state.modalData.ntag||NOTE_TAGS[0]};
+        var isBook=state.openBookId!==null&&state.bookTab===3;
+        if(isBook){ var b=getBook(); if(!b.notes)b.notes=[]; b.notes.unshift(note); updateBook(b); }
+        else { state.globalNotes.unshift(note); save(); }
+        state.modal=null; state.modalData={}; r();
+      }
+      if(act==='deleteNote'){
+        var nid=el.getAttribute('data-nid');
+        var isBook=el.getAttribute('data-isbook')==='1';
+        state.confirm={msg:'Удалить заметку?',action:function(){
+          if(isBook){var b=getBook();b.notes=(b.notes||[]).filter(function(n){return n.id!==nid;});updateBook(b);}
+          else{state.globalNotes=state.globalNotes.filter(function(n){return n.id!==nid;});save();}
+          r();
+        }};
+        r();
+      }
+      if(act==='confirmYes'){ if(state.confirm&&state.confirm.action){state.confirm.action();} state.confirm=null; }
+      if(act==='confirmNo'){ state.confirm=null; r(); }
+    });
+  });
+
+  // Init canvas and editor after render
+  initCanvas();
+  initNodeDrag();
+  initEditor();
+}
+
+// ---- START ----
+r();
+</script>
+</body>
+</html>
